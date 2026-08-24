@@ -4,7 +4,7 @@ import asyncio
 import random
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -28,7 +28,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# ==================== EVENT DATABASE ====================
+# ==================== EVENT DATABASE WITH IMAGES ====================
 EVENTS = [
     # Concerts
     {
@@ -39,7 +39,7 @@ EVENTS = [
         "time": "19:30",
         "description": "The global pop sensation brings her record-breaking Eras Tour to London for 3 nights only!",
         "price": "£80-£250",
-        "image_keyword": "concert"
+        "image_url": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800&h=500&fit=crop"
     },
     {
         "title": "🎵 Coldplay - Music of the Spheres World Tour",
@@ -49,7 +49,7 @@ EVENTS = [
         "time": "18:00",
         "description": "Coldplay's spectacular stadium show featuring hits from their latest album and classics.",
         "price": "£65-£200",
-        "image_keyword": "coldplay concert"
+        "image_url": "https://images.unsplash.com/photo-1501618669935-81cfa6d6de3b?w=800&h=500&fit=crop"
     },
     {
         "title": "🎵 Beyoncé - Renaissance World Tour",
@@ -59,7 +59,7 @@ EVENTS = [
         "time": "19:00",
         "description": "Queen Bey brings her critically acclaimed Renaissance tour to London. A visual and musical masterpiece!",
         "price": "£75-£300",
-        "image_keyword": "beyonce concert"
+        "image_url": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=500&fit=crop"
     },
     {
         "title": "🎵 Ed Sheeran - Mathematics Tour",
@@ -69,7 +69,7 @@ EVENTS = [
         "time": "18:30",
         "description": "Ed Sheeran's intimate acoustic performance with his signature loop station.",
         "price": "£55-£180",
-        "image_keyword": "ed sheeran concert"
+        "image_url": "https://images.unsplash.com/photo-1501386761578-eac5c94b8004?w=800&h=500&fit=crop"
     },
     {
         "title": "🎵 Harry Styles - Love On Tour",
@@ -79,7 +79,7 @@ EVENTS = [
         "time": "19:00",
         "description": "Harry Styles brings his high-energy Love On Tour to the iconic O2 Arena.",
         "price": "£70-£220",
-        "image_keyword": "harry styles concert"
+        "image_url": "https://images.unsplash.com/photo-1501618669935-81cfa6d6de3b?w=800&h=500&fit=crop"
     },
     {
         "title": "🎵 Adele - Weekends With Adele",
@@ -89,7 +89,7 @@ EVENTS = [
         "time": "20:00",
         "description": "Adele's intimate Las Vegas residency featuring powerful vocals and emotional storytelling.",
         "price": "$100-$500",
-        "image_keyword": "adele concert"
+        "image_url": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800&h=500&fit=crop"
     },
     
     # Movies
@@ -101,7 +101,7 @@ EVENTS = [
         "time": "Various Showtimes",
         "description": "James Cameron returns with the third installment of the epic Avatar saga. The battle for Pandora continues.",
         "price": "£12-£25",
-        "image_keyword": "avatar movie"
+        "image_url": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&h=500&fit=crop"
     },
     {
         "title": "🎬 Dune: Part Three",
@@ -111,7 +111,7 @@ EVENTS = [
         "time": "Various Showtimes",
         "description": "Denis Villeneuve concludes his epic Dune trilogy. The final battle for Arrakis.",
         "price": "£10-£20",
-        "image_keyword": "dune movie"
+        "image_url": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&h=500&fit=crop"
     },
     {
         "title": "🎬 Mission: Impossible - Dead Reckoning Part 2",
@@ -121,7 +121,7 @@ EVENTS = [
         "time": "Various Showtimes",
         "description": "Tom Cruise returns as Ethan Hunt in the final Mission: Impossible film. The stakes have never been higher.",
         "price": "£11-£22",
-        "image_keyword": "mission impossible movie"
+        "image_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=500&fit=crop"
     },
     {
         "title": "🎬 Disney's Frozen 3",
@@ -131,7 +131,7 @@ EVENTS = [
         "time": "Various Showtimes",
         "description": "Elsa and Anna return in the third installment of the beloved Frozen franchise. New adventures await in Arendelle.",
         "price": "£10-£18",
-        "image_keyword": "frozen movie"
+        "image_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=500&fit=crop"
     },
     {
         "title": "🎬 The Batman Part II",
@@ -141,7 +141,7 @@ EVENTS = [
         "time": "Various Showtimes",
         "description": "Robert Pattinson returns as The Dark Knight. The Riddler is back with a vengeance.",
         "price": "£12-£24",
-        "image_keyword": "batman movie"
+        "image_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=500&fit=crop"
     },
     
     # Theater
@@ -153,7 +153,7 @@ EVENTS = [
         "time": "19:30",
         "description": "The longest-running show in Broadway history celebrates 40 years with a spectacular anniversary production.",
         "price": "£30-£150",
-        "image_keyword": "phantom of the opera"
+        "image_url": "https://images.unsplash.com/photo-1503095396549-807a2a889f94?w=800&h=500&fit=crop"
     },
     {
         "title": "🎭 Hamilton - The Musical",
@@ -163,7 +163,7 @@ EVENTS = [
         "time": "19:30",
         "description": "Lin-Manuel Miranda's groundbreaking musical about American founding father Alexander Hamilton. A cultural phenomenon.",
         "price": "£25-£200",
-        "image_keyword": "hamilton musical"
+        "image_url": "https://images.unsplash.com/photo-1503095396549-807a2a889f94?w=800&h=500&fit=crop"
     },
     {
         "title": "🎭 Les Misérables - The Staged Concert",
@@ -173,7 +173,7 @@ EVENTS = [
         "time": "19:00",
         "description": "The world's longest-running musical returns with a special staged concert featuring an all-star cast.",
         "price": "£35-£180",
-        "image_keyword": "les miserables"
+        "image_url": "https://images.unsplash.com/photo-1503095396549-807a2a889f94?w=800&h=500&fit=crop"
     },
     {
         "title": "🎭 Wicked - The Untold Story of the Witches of Oz",
@@ -183,7 +183,7 @@ EVENTS = [
         "time": "19:30",
         "description": "The hit musical that tells the untold story of Elphaba and Glinda. Defy gravity!",
         "price": "£30-£170",
-        "image_keyword": "wicked musical"
+        "image_url": "https://images.unsplash.com/photo-1503095396549-807a2a889f94?w=800&h=500&fit=crop"
     },
     {
         "title": "🎭 Mamma Mia! - The Musical",
@@ -193,7 +193,7 @@ EVENTS = [
         "time": "19:30",
         "description": "The feel-good musical featuring the songs of ABBA. A celebration of love, laughter, and friendship.",
         "price": "£25-£140",
-        "image_keyword": "mamma mia musical"
+        "image_url": "https://images.unsplash.com/photo-1503095396549-807a2a889f94?w=800&h=500&fit=crop"
     },
     
     # Festivals
@@ -205,7 +205,7 @@ EVENTS = [
         "time": "10:00-21:00",
         "description": "Europe's largest street festival celebrating Caribbean culture with vibrant parades, music, and delicious food.",
         "price": "Free",
-        "image_keyword": "notting hill carnival"
+        "image_url": "https://images.unsplash.com/photo-1533587850003-ee8ad2c27e02?w=800&h=500&fit=crop"
     },
     {
         "title": "🎪 Glastonbury Festival 2026",
@@ -215,7 +215,7 @@ EVENTS = [
         "time": "10:00",
         "description": "The world's most iconic music festival featuring hundreds of artists across multiple stages.",
         "price": "£340",
-        "image_keyword": "glastonbury festival"
+        "image_url": "https://images.unsplash.com/photo-1533587850003-ee8ad2c27e02?w=800&h=500&fit=crop"
     },
     {
         "title": "🎪 Edinburgh Fringe Festival 2026",
@@ -225,7 +225,7 @@ EVENTS = [
         "time": "10:00-23:00",
         "description": "The world's largest arts festival with thousands of shows across theatre, comedy, music, and more.",
         "price": "Pay per show",
-        "image_keyword": "edinburgh fringe"
+        "image_url": "https://images.unsplash.com/photo-1533587850003-ee8ad2c27e02?w=800&h=500&fit=crop"
     },
     
     # Art Exhibitions
@@ -237,7 +237,7 @@ EVENTS = [
         "time": "10:00-18:00",
         "description": "Experience the works of Claude Monet and his contemporaries in an immersive digital exhibition.",
         "price": "£18-£25",
-        "image_keyword": "monet exhibition"
+        "image_url": "https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800&h=500&fit=crop"
     },
     {
         "title": "🎨 Banksy - The Art of Protest",
@@ -247,7 +247,7 @@ EVENTS = [
         "time": "10:00-20:00",
         "description": "A major retrospective of Banksy's most iconic works exploring themes of politics, war, and social justice.",
         "price": "£15-£22",
-        "image_keyword": "banksy exhibition"
+        "image_url": "https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800&h=500&fit=crop"
     },
     {
         "title": "🎨 Van Gogh Alive - The Experience",
@@ -257,7 +257,7 @@ EVENTS = [
         "time": "10:00-19:00",
         "description": "Step inside Van Gogh's paintings in this multi-sensory exhibition featuring his most famous works.",
         "price": "£20-£28",
-        "image_keyword": "van gogh exhibition"
+        "image_url": "https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800&h=500&fit=crop"
     }
 ]
 
@@ -297,8 +297,8 @@ def get_upcoming_events(days: int = 7) -> List[Dict]:
             continue
     return events
 
-def format_event(event: Dict) -> str:
-    """Format event details for display"""
+def format_event_caption(event: Dict) -> str:
+    """Format event caption for image"""
     return f"""**{event['title']}**
 
 📂 **Category:** {event['category']}
@@ -335,8 +335,8 @@ Your cultural events calendar for concerts, movies, theater, and more!
 
 📌 **Commands:**
 /start - Welcome menu
-/today - Events happening today
-/upcoming - Upcoming events this week
+/today - Events happening today (with images)
+/upcoming - Upcoming events this week (with images)
 /concerts - Concert listings
 /movies - Movie showtimes
 /theater - Theater & stage shows
@@ -367,7 +367,7 @@ Your cultural events calendar for concerts, movies, theater, and more!
     )
 
 async def today_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show today's events"""
+    """Show today's events with images"""
     events = get_today_events()
     
     if not events:
@@ -377,21 +377,37 @@ async def today_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
     
-    message = f"📅 **Events Today - {datetime.now().strftime('%B %d, %Y')}**\n\n"
+    await update.message.reply_text(
+        f"📅 **Events Today - {datetime.now().strftime('%B %d, %Y')}**\n\nSending you today's events with images...",
+        parse_mode="Markdown"
+    )
+    
     for event in events:
-        message += f"• {event['title']}\n"
-        message += f"  📍 {event['venue']} | ⏰ {event['time']}\n\n"
+        try:
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
+            await asyncio.sleep(0.5)
+        except Exception as e:
+            logger.error(f"Error sending image: {e}")
+            # Fallback: send text only
+            await update.message.reply_text(
+                f"📅 {event['title']}\n📍 {event['venue']} | ⏰ {event['time']}",
+                parse_mode="Markdown"
+            )
     
     keyboard = [
         [InlineKeyboardButton("📆 Upcoming", callback_data="upcoming_events")],
         [InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    
-    await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+    await update.message.reply_text("✅ That's all for today!", reply_markup=reply_markup)
 
 async def upcoming_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show upcoming events (next 7 days)"""
+    """Show upcoming events with images"""
     events = get_upcoming_events(7)
     
     if not events:
@@ -401,119 +417,186 @@ async def upcoming_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
     
-    message = f"📆 **Upcoming Events (Next 7 Days)**\n\n"
-    for event in events[:10]:
-        message += f"• {event['title']}\n"
-        message += f"  📅 {event['date']} | 📍 {event['venue']}\n\n"
+    await update.message.reply_text(
+        f"📆 **Upcoming Events (Next 7 Days)**\n\nSending you upcoming events with images...",
+        parse_mode="Markdown"
+    )
     
-    if len(events) > 10:
-        message += f"... and {len(events) - 10} more events."
+    for event in events[:5]:
+        try:
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
+            await asyncio.sleep(0.5)
+        except Exception as e:
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"📅 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
+    
+    if len(events) > 5:
+        await update.message.reply_text(f"📌 ... and {len(events) - 5} more events. Use /today for full listings.")
     
     keyboard = [
         [InlineKeyboardButton("📅 Today", callback_data="today_events")],
         [InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    
-    await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+    await update.message.reply_text("✅ That's all for now!", reply_markup=reply_markup)
 
 async def concerts_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show concert listings"""
+    """Show concert listings with images"""
     events = get_events_by_category("🎵 Concert")
     
     if not events:
         await update.message.reply_text("🎵 No concerts available at the moment.")
         return
     
-    await update.message.reply_text("🎵 **Concerts & Live Music**\n\nSending you the latest concert listings...")
+    await update.message.reply_text("🎵 **Concerts & Live Music**\n\nSending you the latest concert listings with images...")
     
     for event in events[:5]:
         try:
-            message = format_event(event)
-            keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
-            reply_markup = InlineKeyboardMarkup(keyboard)
-            await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
             await asyncio.sleep(0.5)
         except Exception as e:
-            logger.error(f"Error sending event: {e}")
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"🎵 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
+    
+    keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("✅ That's all for concerts!", reply_markup=reply_markup)
 
 async def movies_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show movie listings"""
+    """Show movie listings with images"""
     events = get_events_by_category("🎬 Movie")
     
     if not events:
         await update.message.reply_text("🎬 No movies available at the moment.")
         return
     
-    await update.message.reply_text("🎬 **Movie Showtimes & Releases**\n\nSending you the latest movie listings...")
+    await update.message.reply_text("🎬 **Movie Showtimes & Releases**\n\nSending you the latest movie listings with images...")
     
     for event in events[:5]:
         try:
-            message = format_event(event)
-            keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
-            reply_markup = InlineKeyboardMarkup(keyboard)
-            await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
             await asyncio.sleep(0.5)
         except Exception as e:
-            logger.error(f"Error sending event: {e}")
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"🎬 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
+    
+    keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("✅ That's all for movies!", reply_markup=reply_markup)
 
 async def theater_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show theater listings"""
+    """Show theater listings with images"""
     events = get_events_by_category("🎭 Theater")
     
     if not events:
         await update.message.reply_text("🎭 No theater shows available at the moment.")
         return
     
-    await update.message.reply_text("🎭 **Theater & Stage Shows**\n\nSending you the latest theater listings...")
+    await update.message.reply_text("🎭 **Theater & Stage Shows**\n\nSending you the latest theater listings with images...")
     
     for event in events[:5]:
         try:
-            message = format_event(event)
-            keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
-            reply_markup = InlineKeyboardMarkup(keyboard)
-            await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
             await asyncio.sleep(0.5)
         except Exception as e:
-            logger.error(f"Error sending event: {e}")
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"🎭 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
+    
+    keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("✅ That's all for theater!", reply_markup=reply_markup)
 
 async def art_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show art exhibitions"""
+    """Show art exhibitions with images"""
     events = get_events_by_category("🎨 Art")
     
     if not events:
         await update.message.reply_text("🎨 No art exhibitions available at the moment.")
         return
     
-    await update.message.reply_text("🎨 **Art Exhibitions & Gallery Shows**\n\nSending you the latest exhibitions...")
+    await update.message.reply_text("🎨 **Art Exhibitions & Gallery Shows**\n\nSending you the latest exhibitions with images...")
     
     for event in events[:5]:
         try:
-            message = format_event(event)
-            keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
-            reply_markup = InlineKeyboardMarkup(keyboard)
-            await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
             await asyncio.sleep(0.5)
         except Exception as e:
-            logger.error(f"Error sending event: {e}")
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"🎨 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
+    
+    keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+    await update.message.reply_text("✅ That's all for art!", reply_markup=reply_markup)
 
 async def festivals_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Show festival listings"""
+    """Show festival listings with images"""
     events = get_events_by_category("🎪 Festival")
     
     if not events:
         await update.message.reply_text("🎪 No festivals available at the moment.")
         return
     
-    message = "🎪 **Festivals & Community Events**\n\n"
-    for event in events:
-        message += f"• **{event['title']}**\n"
-        message += f"  📍 {event['venue']} | 📅 {event['date']}\n\n"
+    await update.message.reply_text("🎪 **Festivals & Community Events**\n\nSending you the latest festivals with images...")
+    
+    for event in events[:5]:
+        try:
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
+            await asyncio.sleep(0.5)
+        except Exception as e:
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"🎪 {event['title']}\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
     
     keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
-    
-    await update.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+    await update.message.reply_text("✅ That's all for festivals!", reply_markup=reply_markup)
 
 async def search_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Search for events"""
@@ -529,7 +612,7 @@ async def search_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 async def handle_search(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Handle search from text input"""
+    """Handle search with images"""
     query = update.message.text.strip().lower()
     
     results = []
@@ -548,62 +631,101 @@ async def handle_search(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
     
-    await update.message.reply_text(f"🔍 **Results for '{query}'**\n\nFound {len(results)} event(s).")
+    await update.message.reply_text(
+        f"🔍 **Results for '{query}'**\n\nFound {len(results)} event(s). Sending with images...",
+        parse_mode="Markdown"
+    )
     
     for event in results[:5]:
         try:
-            message = format_event(event)
-            await update.message.reply_text(message, parse_mode="Markdown")
+            caption = format_event_caption(event)
+            await update.message.reply_photo(
+                photo=event["image_url"],
+                caption=caption,
+                parse_mode="Markdown"
+            )
             await asyncio.sleep(0.5)
         except Exception as e:
-            logger.error(f"Error sending event: {e}")
+            logger.error(f"Error sending image: {e}")
+            await update.message.reply_text(
+                f"**{event['title']}**\n📍 {event['venue']} | 📅 {event['date']}",
+                parse_mode="Markdown"
+            )
 
 async def subscribe_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Subscribe to instant updates and daily notifications"""
+    """Subscribe to instant updates with images"""
     chat_id = update.effective_chat.id
     user = update.effective_user
     
     if chat_id not in subscribed_chats:
         subscribed_chats.append(chat_id)
         
-        # Send confirmation with instant updates
         await update.message.reply_text(
             f"✅ **Subscribed successfully, {user.first_name}!** 🎉\n\n"
             "You'll now receive:\n"
-            "🔔 **Instant updates** when new events are added\n"
-            "📅 **Daily event notifications** every morning\n\n"
+            "🔔 **Instant updates** with images when new events are added\n"
+            "📅 **Daily event notifications** with images every morning\n\n"
             "Use /unsubscribe to stop notifications at any time.",
             parse_mode="Markdown"
         )
         
-        # Send instant welcome updates
+        # Send instant welcome updates with images
         await send_instant_updates(update, context)
         
         logger.info(f"✅ User {chat_id} subscribed")
     else:
         await update.message.reply_text(
             "ℹ️ You're already subscribed!\n\n"
-            "You're receiving instant updates and daily notifications.",
+            "You're receiving instant updates and daily notifications with images.",
             parse_mode="Markdown"
         )
 
 async def send_instant_updates(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Send instant updates right after subscription"""
+    """Send instant updates with images right after subscription"""
     today_events = get_today_events()
     upcoming_events = get_upcoming_events(7)[:3]
     
     if today_events:
-        message = "🎭 **Instant Update - Today's Events** 🎭\n\n"
+        await update.message.reply_text(
+            "🎭 **Instant Update - Today's Events** 🎭\n\nSending you today's events with images...",
+            parse_mode="Markdown"
+        )
         for event in today_events[:3]:
-            message += f"📅 {event['title']}\n"
-            message += f"📍 {event['venue']} | ⏰ {event['time']}\n\n"
-        await update.message.reply_text(message, parse_mode="Markdown")
+            try:
+                caption = format_event_caption(event)
+                await update.message.reply_photo(
+                    photo=event["image_url"],
+                    caption=caption,
+                    parse_mode="Markdown"
+                )
+                await asyncio.sleep(0.5)
+            except Exception as e:
+                logger.error(f"Error sending image: {e}")
+                await update.message.reply_text(
+                    f"📅 {event['title']}\n📍 {event['venue']} | ⏰ {event['time']}",
+                    parse_mode="Markdown"
+                )
     
     if upcoming_events:
-        message = "📆 **Coming Up This Week**\n\n"
+        await update.message.reply_text(
+            "📆 **Coming Up This Week**\n\nSending you upcoming events with images...",
+            parse_mode="Markdown"
+        )
         for event in upcoming_events:
-            message += f"• {event['title']} - {event['date']}\n"
-        await update.message.reply_text(message, parse_mode="Markdown")
+            try:
+                caption = format_event_caption(event)
+                await update.message.reply_photo(
+                    photo=event["image_url"],
+                    caption=caption,
+                    parse_mode="Markdown"
+                )
+                await asyncio.sleep(0.5)
+            except Exception as e:
+                logger.error(f"Error sending image: {e}")
+                await update.message.reply_text(
+                    f"📅 {event['title']} - {event['date']}",
+                    parse_mode="Markdown"
+                )
     
     await update.message.reply_text(
         "🎫 Use /today for all events or /search to find specific events!",
@@ -632,26 +754,26 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 🎭 **How to use:**
 
 1️⃣ **Today's Events:**
-   Use /today to see what's happening today
+   Use /today to see what's happening today (with images)
 
 2️⃣ **Upcoming Events:**
-   Use /upcoming to see events in the next 7 days
+   Use /upcoming to see events in the next 7 days (with images)
 
 3️⃣ **Browse by Category:**
-   Use /concerts, /movies, /theater, /art, or /festivals
+   Use /concerts, /movies, /theater, /art, or /festivals (with images)
 
 4️⃣ **Search Events:**
-   Use /search then type a keyword
+   Use /search then type a keyword (with images)
 
 5️⃣ **Subscribe for Updates:**
    Use /subscribe to get:
-   • 🔔 Instant updates on new events
-   • 📅 Daily event notifications
+   • 🔔 Instant updates with images
+   • 📅 Daily event notifications with images
 
 📌 **Commands:**
 /start - Welcome menu
-/today - Events today
-/upcoming - Events in 7 days
+/today - Events today (with images)
+/upcoming - Events in 7 days (with images)
 /concerts - Concert listings
 /movies - Movie showtimes
 /theater - Theater shows
@@ -693,18 +815,33 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"No events found for {category}.")
             return
         
-        message = f"**{category} Listings**\n\n"
+        await query.message.reply_text(
+            f"**{category} Listings**\n\nSending you the latest with images...",
+            parse_mode="Markdown"
+        )
+        
         for event in events[:5]:
-            message += f"• **{event['title']}**\n"
-            message += f"  📍 {event['venue']} | 📅 {event['date']}\n"
-            message += f"  ⏰ {event['time']}\n\n"
+            try:
+                caption = format_event_caption(event)
+                await query.message.reply_photo(
+                    photo=event["image_url"],
+                    caption=caption,
+                    parse_mode="Markdown"
+                )
+                await asyncio.sleep(0.5)
+            except Exception as e:
+                logger.error(f"Error sending image: {e}")
+                await query.message.reply_text(
+                    f"• **{event['title']}**\n📍 {event['venue']} | 📅 {event['date']}",
+                    parse_mode="Markdown"
+                )
         
         if len(events) > 5:
-            message += f"... and {len(events) - 5} more events."
+            await query.message.reply_text(f"📌 ... and {len(events) - 5} more events.")
         
         keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back_to_menu")]]
         reply_markup = InlineKeyboardMarkup(keyboard)
-        await query.message.reply_text(message, parse_mode="Markdown", reply_markup=reply_markup)
+        await query.message.reply_text("✅ That's all!", reply_markup=reply_markup)
     
     elif query.data == "back_to_menu":
         user = update.effective_user
@@ -713,8 +850,8 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 What would you like to do?
 
 📌 **Commands:**
-/today - Events today
-/upcoming - Events in 7 days
+/today - Events today (with images)
+/upcoming - Events in 7 days (with images)
 /concerts - Concert listings
 /movies - Movie showtimes
 /theater - Theater shows
@@ -735,7 +872,7 @@ What would you like to do?
 
 # ==================== DAILY UPDATE JOB ====================
 async def send_daily_updates(context: ContextTypes.DEFAULT_TYPE):
-    """Send daily event updates to all subscribers"""
+    """Send daily event updates with images to all subscribers"""
     if not subscribed_chats:
         return
 
@@ -743,34 +880,82 @@ async def send_daily_updates(context: ContextTypes.DEFAULT_TYPE):
     today_events = get_today_events()
     upcoming_events = get_upcoming_events(7)[:3]
     
-    message = f"🎭 **Good Morning! Daily Events - {today}**\n\n"
-    
-    if today_events:
-        message += "📅 **Events Today:**\n"
-        for event in today_events[:3]:
-            message += f"• {event['title']}\n"
-            message += f"  📍 {event['venue']} | ⏰ {event['time']}\n\n"
-        if len(today_events) > 3:
-            message += f"📌 + {len(today_events) - 3} more events today!\n\n"
-    else:
-        message += "📅 No events today.\n\n"
-    
-    if upcoming_events:
-        message += "📆 **Upcoming Highlights:**\n"
-        for event in upcoming_events:
-            message += f"• {event['title']} - {event['date']}\n"
-        message += "\n"
-    
-    message += "🎫 Use /today for full listings or /search to find events!"
-
     for chat_id in subscribed_chats:
         try:
+            # Send header
             await context.bot.send_message(
                 chat_id=chat_id,
-                text=message,
+                text=f"🎭 **Good Morning! Daily Events - {today}**\n\nHere are your events with images:",
                 parse_mode="Markdown"
             )
-            await asyncio.sleep(0.5)
+            
+            # Send today's events with images
+            if today_events:
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text="📅 **Events Today:**",
+                    parse_mode="Markdown"
+                )
+                for event in today_events[:3]:
+                    try:
+                        caption = format_event_caption(event)
+                        await context.bot.send_photo(
+                            chat_id=chat_id,
+                            photo=event["image_url"],
+                            caption=caption,
+                            parse_mode="Markdown"
+                        )
+                        await asyncio.sleep(0.5)
+                    except Exception as e:
+                        logger.error(f"Error sending image to {chat_id}: {e}")
+                        await context.bot.send_message(
+                            chat_id=chat_id,
+                            text=f"• {event['title']}\n📍 {event['venue']} | ⏰ {event['time']}",
+                            parse_mode="Markdown"
+                        )
+                if len(today_events) > 3:
+                    await context.bot.send_message(
+                        chat_id=chat_id,
+                        text=f"📌 + {len(today_events) - 3} more events today! Use /today to see all.",
+                        parse_mode="Markdown"
+                    )
+            else:
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text="📅 No events today.",
+                    parse_mode="Markdown"
+                )
+            
+            # Send upcoming events with images
+            if upcoming_events:
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text="📆 **Upcoming Highlights:**",
+                    parse_mode="Markdown"
+                )
+                for event in upcoming_events:
+                    try:
+                        caption = format_event_caption(event)
+                        await context.bot.send_photo(
+                            chat_id=chat_id,
+                            photo=event["image_url"],
+                            caption=caption,
+                            parse_mode="Markdown"
+                        )
+                        await asyncio.sleep(0.5)
+                    except Exception as e:
+                        logger.error(f"Error sending image to {chat_id}: {e}")
+                        await context.bot.send_message(
+                            chat_id=chat_id,
+                            text=f"• {event['title']} - {event['date']}",
+                            parse_mode="Markdown"
+                        )
+            
+            await context.bot.send_message(
+                chat_id=chat_id,
+                text="🎫 Use /today for full listings or /search to find events!",
+                parse_mode="Markdown"
+            )
         except Exception as e:
             logger.error(f"Error sending to {chat_id}: {e}")
 
@@ -783,7 +968,7 @@ async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def main():
     """Start the bot"""
     logger.info("🎭 Starting Events Calendar Bot...")
-    logger.info(f"📰 {len(EVENTS)} events loaded")
+    logger.info(f"📰 {len(EVENTS)} events loaded with images")
     logger.info(f"👥 {len(subscribed_chats)} subscribers")
 
     # Create application
